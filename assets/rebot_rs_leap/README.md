@@ -13,12 +13,6 @@ meshes/leap_hand              LEAP Hand meshes (from LEAP_Hand_Sim)
 media/hand_mounted.png        render: reaching pose, open and curled fingers
 ```
 
-## How it was built
-
-1. Started from `Rebot_Arm_description/RS/urdf/ReBot_Arm_RS.urdf` in [Seeed-Projects/reBot-DevArm](https://github.com/Seeed-Projects/reBot-DevArm).
-2. Removed the gripper: links `gripper_end`, `gripper_left`, `gripper_right` and joints `j_gripper_end`, `gripper_joint1`, `gripper_joint2`. J6 (`link6`) is now the last arm link.
-3. Added the LEAP Hand from `assets/leap_hand/robot.urdf` in [leap-hand/LEAP_Hand_Sim](https://github.com/leap-hand/LEAP_Hand_Sim). Its root link is `palm_lower`, and its joints are named `"0"`–`"15"`. No names clash with the arm.
-4. Joined them with a fixed joint:
 
 ```xml
 <joint name="j_hand_mount" type="fixed">
@@ -27,21 +21,6 @@ media/hand_mounted.png        render: reaching pose, open and curled fingers
   <child link="palm_lower" />
 </joint>
 ```
-
-The palm's wrist-end face sits on the J6 flange plus a 10.5 mm adapter plate. The fingers point along `link6` +z. The palm faces down in a forward reach, which is the same rotation Seeed uses for its own gripper.
-
-## Checks done (MuJoCo 3, CPU)
-
-- It loads with 22 DOF and one root link, with no duplicate or dangling names.
-- There's no arm–hand interpenetration in the reach pose.
-- The fingers flex toward the palm.
-
-## Not done yet / known issues
-
-- **Not yet loaded in Isaac Lab / Isaac Lab-Arena.** Next step: on an RTX machine, convert it with Isaac Lab's URDF converter (`scripts/tools/convert_urdf.py`) and register it as an embodiment next to `franka_abs_ik`.
-- **Which palm face bolts to the arm is an assumption.** LEAP's real arm mount is the per-arm "Palm Upper" part. If it attaches to a different face, only the `j_hand_mount` origin changes.
-- **Mass:** LEAP's URDF sums to about 0.75 kg for the hand, while the real v1 hand is about 0.6 kg.
-- **Collisions** use the full meshes. For stable physics in Isaac, swap them for simple primitives (capsules or cylinders).
 
 ## Licenses
 
